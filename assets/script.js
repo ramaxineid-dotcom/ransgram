@@ -2,7 +2,7 @@
    GANTI LINK DOWNLOAD DI SINI — cukup ubah satu baris ini.
    Semua tombol Download (navbar, hero, dan CTA) ikut berubah.
    ============================================================ */
-const DOWNLOAD_LINK = "https://www.mediafire.com/file/p222lncu22jn8v4/RansGram.apk/file";
+const DOWNLOAD_LINK = "https://www.mediafire.com/file/f2yqk9nr2whqiju/RansGram+1.0-1.apk/file";
 
 /* Perlindungan anti-copy ringan (mempersulit, bukan mengunci total) */
 (function(){
