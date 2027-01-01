@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RansGram Admin — Info Update</title>
+<meta name="description" content="Dashboard admin untuk mengatur info update RansGram.">
+<meta name="theme-color" content="#4263EB">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <span class="blob blob-blue"></span>
+  <span class="blob blob-coral"></span>
+  <span class="blob blob-purple"></span>
+  <span class="blob blob-yellow"></span>
+  <svg class="squiggle squiggle-a" viewBox="0 0 220 24" fill="none"><path d="M3 12c14-12 24 12 38 0s24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0 16 8 24 2" stroke="#FF795B" stroke-width="5" stroke-linecap="round"/></svg>
+  <svg class="squiggle squiggle-b" viewBox="0 0 220 24" fill="none"><path d="M3 12c14-12 24 12 38 0s24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0 16 8 24 2" stroke="#24B88A" stroke-width="5" stroke-linecap="round"/></svg>
+</div>
+
+<!-- LOGIN -->
+<section id="loginView" class="login-wrap">
+  <form id="loginForm" class="glass login-card" autocomplete="off">
+    <img class="login-logo" src="assets/logo.png" alt="Logo RansGram" width="84" height="84">
+    <h1>RansGram <span class="underline-wrap">Admin<svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9c22-6 62-7 114-3" fill="none" stroke="#FF795B" stroke-width="5" stroke-linecap="round"/></svg></span></h1>
+    <p class="muted">Masuk untuk mengatur info update yang muncul di APK.</p>
+    <label class="field">
+      <span>Password admin</span>
+      <input id="loginPassword" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+    </label>
+    <p id="loginError" class="error-text" hidden>Password salah. Coba lagi ya.</p>
+    <button class="btn btn-primary btn-block" type="submit">Masuk</button>
+  </form>
+</section>
+
+<!-- DASHBOARD -->
+<div id="dashboardView" hidden>
+  <header class="topbar glass">
+    <a class="brand" href="#atas">
+      <img src="assets/logo.png" alt="" width="44" height="44">
+      <span><strong>RansGram Admin</strong><small>Info Update</small></span>
+    </a>
+    <div class="topbar-actions">
+      <span id="connStatus" class="pill pill-wait">Menghubungkan…</span>
+      <button id="logoutBtn" class="btn btn-ghost btn-small" type="button">Keluar</button>
+    </div>
+  </header>
+
+  <main id="atas" class="page">
+    <section class="hero reveal">
+      <h1>Atur info <span class="underline-wrap">update<svg viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9c26-6 74-7 134-3" fill="none" stroke="#F2C94C" stroke-width="5" stroke-linecap="round"/></svg></span> RansGram</h1>
+      <p>Isi judul, versi, apa yang baru, dan link download. Info yang aktif dibaca APK (popup Later / Update) dan web download publik dari Firebase yang sama.</p>
+      <nav class="quick-nav" aria-label="Lompat ke bagian">
+        <a href="#saat-ini">Info saat ini</a>
+        <a href="#form-info">Buat / edit</a>
+        <a href="#riwayat">Riwayat</a><a href="/" target="_blank" rel="noopener">Lihat web download</a>
+      </nav>
+    </section>
+
+    <section class="stats reveal" aria-label="Ringkasan">
+      <article class="glass stat"><span>Status</span><strong id="statStatus">—</strong></article>
+      <article class="glass stat"><span>Versi saat ini</span><strong id="statVersion">—</strong></article>
+      <article class="glass stat"><span>Total riwayat</span><strong id="statHistory">0</strong></article>
+    </section>
+
+    <section id="saat-ini" class="glass card reveal">
+      <div class="card-head">
+        <h2>Info saat ini</h2>
+        <button id="refreshBtn" class="btn btn-ghost btn-small" type="button">Muat ulang</button>
+      </div>
+      <div id="currentBox" class="empty-box">Memuat data dari Firebase…</div>
+    </section>
+
+    <section id="form-info" class="glass card reveal">
+      <div class="card-head">
+        <h2 id="formTitle">Buat info update baru</h2>
+        <span id="editBadge" class="pill pill-purple" hidden>Sedang mengedit</span>
+      </div>
+      <p class="muted form-intro">Setelah disimpan, info ini jadi info saat ini dan juga masuk ke riwayat.</p>
+
+      <form id="infoForm" autocomplete="off" novalidate>
+        <label class="field">
+          <span>Judul</span>
+          <input id="fTitle" type="text" maxlength="90" placeholder="Contoh: Update RansGram Terbaru!" required>
+        </label>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>Versi tampil</span>
+            <input id="fVersion" type="text" maxlength="30" placeholder="Contoh: 1.2.0" required>
+          </label>
+          <label class="field">
+            <span>Version code</span>
+            <input id="fVersionCode" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 120" required>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Isi apa aja yang di-update</span>
+          <textarea id="fNotes" rows="6" placeholder="Satu baris untuk satu poin, contoh:&#10;Chat jadi lebih ringan dan tidak lag&#10;Emoji Telegram resmi makin lengkap&#10;Perbaikan panggilan suara dan video" required></textarea>
+          <small class="hint">Tulis satu poin per baris. Baris kosong otomatis dibuang.</small>
+        </label>
+
+        <label class="field">
+          <span>Link download APK</span>
+          <input id="fDownloadUrl" type="url" placeholder="https://… link APK terbaru" required>
+        </label>
+
+        <div class="toggle-grid">
+          <label class="toggle">
+            <input id="fActive" type="checkbox" checked>
+            <span class="toggle-ui" aria-hidden="true"></span>
+            <span><strong>Aktif</strong><small>Popup update boleh muncul di APK.</small></span>
+          </label>
+          <label class="toggle">
+            <input id="fForce" type="checkbox">
+            <span class="toggle-ui" aria-hidden="true"></span>
+            <span><strong>Paksa popup update</strong><small>Pengguna diarahkan wajib update (tanpa tombol Later).</small></span>
+          </label>
+        </div>
+
+        <p id="formError" class="error-text" hidden></p>
+
+        <div class="form-actions">
+          <button id="saveBtn" class="btn btn-primary" type="submit">Simpan &amp; jadikan info saat ini</button>
+          <button id="previewFormBtn" class="btn btn-soft" type="button">Preview popup</button>
+          <button id="previewWebFormBtn" class="btn btn-soft" type="button">Preview web download</button>
+          <button id="resetFormBtn" class="btn btn-ghost" type="button">Bersihkan</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="riwayat" class="glass card reveal">
+      <div class="card-head">
+        <h2>Riwayat info update</h2>
+        <span id="historyCount" class="pill pill-blue">0 info</span>
+      </div>
+      <label class="field search-field">
+        <span class="sr-only">Cari riwayat</span>
+        <input id="historySearch" type="search" placeholder="Cari judul atau versi…">
+      </label>
+      <div id="historyBox" class="history-list">
+        <div class="empty-box">Memuat riwayat…</div>
+      </div>
+    </section>
+
+    <footer class="footer reveal">
+      <p>© RansVelt Project · RansGram Admin</p>
+      <p class="muted">Data tersimpan di Firebase Realtime Database pada <code>/updateInfo</code>.</p>
+    </footer>
+  </main>
+</div>
+
+<!-- PREVIEW POPUP -->
+<div id="previewOverlay" class="overlay" hidden>
+  <div class="phone" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="phone-notch" aria-hidden="true"></div>
+    <div class="popup-glass">
+      <img class="popup-logo" src="assets/logo.png" alt="" width="72" height="72">
+      <span id="previewVersion" class="pill pill-blue">v1.0.0</span>
+      <h2 id="previewTitle">Update RansGram Terbaru!</h2>
+      <p class="popup-sub">Apa yang baru:</p>
+      <ul id="previewNotes" class="popup-notes"></ul>
+      <div class="popup-actions">
+        <button id="previewLaterBtn" class="btn btn-popup-later" type="button">Later</button>
+        <button id="previewUpdateBtn" class="btn btn-popup-update" type="button">Update</button>
+      </div>
+      <p id="previewForce" class="popup-force" hidden>Update ini wajib dipasang.</p>
+    </div>
+    <button id="previewCloseBtn" class="overlay-close" type="button" aria-label="Tutup preview">×</button>
+  </div>
+</div>
+
+
+<!-- PREVIEW WEB DOWNLOAD -->
+<div id="previewWebOverlay" class="overlay overlay-center" hidden>
+  <div class="glass web-preview-card" role="dialog" aria-modal="true" aria-labelledby="previewWebTitle">
+    <img class="popup-logo" src="assets/logo.png" alt="" width="72" height="72">
+    <span id="previewWebVersion" class="pill pill-blue">v1.2.0</span>
+    <h2 id="previewWebTitle">RansGram v1.2.0</h2>
+    <p class="muted" id="previewWebSub">Update RansGram</p>
+    <a id="previewWebDownload" class="btn btn-primary btn-block" href="#" target="_blank" rel="noopener">Download APK</a>
+    <p class="info-meta web-preview-link" id="previewWebLink"></p>
+    <h3 class="web-preview-h">Apa yang baru</h3>
+    <ul id="previewWebNotes" class="notes-list web-preview-notes"></ul>
+    <p class="muted web-preview-note">Beginilah versi, tombol download, dan changelog tampil di web download publik.</p>
+    <button id="previewWebCloseBtn" class="btn btn-ghost btn-block" type="button">Tutup preview</button>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div id="confirmOverlay" class="overlay overlay-center" hidden>
+  <div class="glass confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Yakin?</h2>
+    <p id="confirmText" class="muted"></p>
+    <div class="form-actions">
+      <button id="confirmCancelBtn" class="btn btn-ghost" type="button">Batal</button>
+      <button id="confirmOkBtn" class="btn btn-danger" type="button">Ya, lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/admin.js"></script>
+</body>
+</html>
