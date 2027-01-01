@@ -1,8 +1,36 @@
 /* ============================================================
-   GANTI LINK DOWNLOAD DI SINI — cukup ubah satu baris ini.
-   Semua tombol Download (navbar, hero, dan CTA) ikut berubah.
+   DATA UPDATE — satu sumber dari Firebase Realtime Database.
+   Web ini membaca /updateInfo/current saat dibuka (REST, publik):
+   version tampil di semua tempat versi, semua tombol Download
+   ke downloadUrl, dan bagian "Apa yang baru" dari notes.
+   Diatur lewat dashboard admin di /nsy — tidak perlu edit file ini.
+
+   Nilai bawaan di bawah HANYA fallback kalau Firebase kosong,
+   gagal, atau lambat: halaman tetap tampil, tidak blank.
+   Ganti DOWNLOAD_LINK bawaan ini kalau mau fallback-nya beda.
    ============================================================ */
-const DOWNLOAD_LINK = "https://www.mediafire.com/file/f2yqk9nr2whqiju/RansGram+1.0-1.apk/file";
+const DOWNLOAD_LINK = "https://example.com/GANTI-LINK-DOWNLOAD-RANSGRAM.apk";
+const FALLBACK_VERSION = "1.2.0";
+const FALLBACK_TITLE = "Update RansGram";
+const FALLBACK_NOTES = [
+  "Simpan sticker & paket sticker kayak Telegram asli",
+  "Bottom nav baru Obrolan - Kontak - Pengaturan - Profil",
+  "Mod pindah ke Pengaturan RansGram",
+  "Grup & channel baru, pp mentok atas, member/admin + tag terlihat",
+  "Tag admin terlihat di chat",
+  "Profil pp mentok sampai atas",
+  "Tombol @ kalau ditag, notif Menyebut anda",
+  "Notif Membalas Anda, pencet replyan langsung lompat",
+  "Tap bubble 2x react, react bisa diatur",
+  "Info update ngambang Later / Update",
+  "Draft chat tidak kehapus",
+  "VN kayak WhatsApp",
+  "Menu preview chat Liquid Glass",
+  "Tema wallpaper suasana game",
+  "Kirim file, lokasi, vote & kontak",
+  "Telepon & VC grup"
+];
+const UPDATE_INFO_URL = "https://ransgram-default-rtdb.asia-southeast1.firebasedatabase.app/updateInfo/current.json";
 
 /* Perlindungan anti-copy ringan (mempersulit, bukan mengunci total) */
 (function(){
@@ -15,8 +43,45 @@ const DOWNLOAD_LINK = "https://www.mediafire.com/file/f2yqk9nr2whqiju/RansGram+1
   });
 })();
 
-/* Semua tombol download memakai DOWNLOAD_LINK di atas. */
-document.querySelectorAll("[data-download]").forEach(function(a){ a.href = DOWNLOAD_LINK; });
+/* Terapkan info update ke halaman: versi, link download, changelog.
+   Dipakai untuk fallback dulu, lalu ditimpa data Firebase bila ada. */
+function rgApplyUpdateInfo(info){
+  info = info || {};
+  var version = (typeof info.version === "string" && info.version.trim()) ? info.version.trim() : FALLBACK_VERSION;
+  var url = (typeof info.downloadUrl === "string" && /^https?:\/\/\S+$/i.test(info.downloadUrl.trim()))
+    ? info.downloadUrl.trim() : DOWNLOAD_LINK;
+  var notes = Array.isArray(info.notes) ? info.notes.filter(function(n){ return typeof n === "string" && n.trim(); })
+    : (typeof info.notes === "string" ? info.notes.split("\n").map(function(s){ return s.trim(); }).filter(Boolean) : []);
+  if (!notes.length) notes = FALLBACK_NOTES;
+  document.querySelectorAll("[data-version]").forEach(function(el){
+    var f = el.getAttribute("data-version");
+    el.textContent = f === "v" ? "v" + version : f === "ransgram-v" ? "RansGram v" + version : "Versi " + version;
+  });
+  document.querySelectorAll("[data-download]").forEach(function(a){ a.href = url; });
+  var titleEl = document.getElementById("updateTitle");
+  if (titleEl) titleEl.textContent = (typeof info.title === "string" && info.title.trim()) ? info.title.trim() : FALLBACK_TITLE;
+  var list = document.getElementById("changelogList");
+  if (list) {
+    list.textContent = "";
+    notes.forEach(function(n){
+      var li = document.createElement("li");
+      li.textContent = n.trim();
+      list.appendChild(li);
+    });
+  }
+}
+/* Fallback tampil duluan, halaman tidak pernah blank menunggu Firebase. */
+rgApplyUpdateInfo(null);
+/* Baca data live dari Firebase; gagal/lambat/kosong = tetap fallback. */
+(function(){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 3500) : null;
+  fetch(UPDATE_INFO_URL, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(data){ if (data && typeof data === "object") rgApplyUpdateInfo(data); })
+    .catch(function(){ /* tetap pakai fallback */ })
+    .finally(function(){ if (timer) clearTimeout(timer); });
+})();
 
 /* Jam status bar HP: jam asli perangkat pengunjung, format HH.MM.
    Diperbarui tepat saat menit berganti (bukan tiap detik) biar ringan;
